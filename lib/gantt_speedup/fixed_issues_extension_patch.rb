@@ -33,10 +33,13 @@ module GanttSpeedup
       issues_count = open_count + closed_count
       return 0 unless issues_count.positive?
 
-      # Same as core's `self.open(open)`: an INNER JOIN on the status.
-      issues = to_a.select { |c| c.status && c.status.is_closed? == !open }
-      done = issues.sum { |c| gantt_speedup_weighted_ratio(c, open) }
+      done = gantt_speedup_issues(open).sum { |c| gantt_speedup_weighted_ratio(c, open) }
       done / (estimated_average * issues_count)
+    end
+
+    # Same as core's `self.open(open)`: an INNER JOIN on the status.
+    def gantt_speedup_issues(open)
+      to_a.select { |c| c.status && c.status.is_closed? == !open }
     end
 
     def gantt_speedup_weighted_ratio(issue, open)

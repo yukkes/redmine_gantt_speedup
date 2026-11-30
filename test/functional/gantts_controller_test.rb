@@ -16,6 +16,7 @@ class GanttSpeedupGanttsControllerTest < Redmine::ControllerTest
     [nil, 1, 2].each do |user_id|
       @request.session[:user_id] = user_id
       params = { project_id: 1, set_filter: 1, f: ['status_id'], op: { status_id: '*' } }
+      render_body(params) # updates the recently used projects before comparing
       expected = GanttSpeedup.without { render_body(params) }
       actual = render_body(params)
 
@@ -39,6 +40,7 @@ class GanttSpeedupGanttsControllerTest < Redmine::ControllerTest
     [nil, 1, 2].each do |user_id|
       @request.session[:user_id] = user_id
       params = { project_id: 1, completed: 1 }
+      render_body(params, :index) # updates the recently used projects before comparing
       expected = GanttSpeedup.without { render_body(params, :index) }
       actual = render_body(params, :index)
 

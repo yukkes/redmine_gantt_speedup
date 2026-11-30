@@ -21,11 +21,4 @@ require File.join(base, 'lib', 'gantt_speedup', 'issue_patch')
 
 # Redmine runs each plugin's init.rb from a to_prepare callback, so the
 # patches are applied once per (re)load of the application classes.
-unless FixedIssuesExtension.ancestors.include?(GanttSpeedup::FixedIssuesExtensionPatch)
-  FixedIssuesExtension.prepend GanttSpeedup::FixedIssuesExtensionPatch
-end
-unless Redmine::Helpers::Gantt.ancestors.include?(GanttSpeedup::GanttPatch)
-  Redmine::Helpers::Gantt.prepend GanttSpeedup::GanttPatch
-  Redmine::Helpers::Gantt.singleton_class.prepend GanttSpeedup::GanttPatch::ClassMethods
-end
-Issue.prepend GanttSpeedup::IssuePatch unless Issue.ancestors.include?(GanttSpeedup::IssuePatch)
+GanttSpeedup.apply_patches

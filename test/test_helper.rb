@@ -50,14 +50,14 @@ module GanttSpeedupTestHelper
 
   # Number of SQL queries (cache hits and schema queries excluded) run by the
   # block, optionally only those matching the pattern.
-  def count_queries(pattern = nil, &block)
+  def count_queries(pattern = nil, &)
     count = 0
     callback = lambda do |*, payload|
       next if payload[:cached] || payload[:name] == 'SCHEMA'
 
       count += 1 if pattern.nil? || payload[:sql].match?(pattern)
     end
-    ActiveSupport::Notifications.subscribed(callback, 'sql.active_record', &block)
+    ActiveSupport::Notifications.subscribed(callback, 'sql.active_record', &)
     count
   end
 end

@@ -10,13 +10,7 @@ module GanttSpeedup
     def issues
       return super if @issues || !GanttSpeedup.enabled?
 
-      super.tap do |list|
-        parents = list.reject(&:leaf?)
-        next if parents.empty?
-
-        children = Issue.where(parent_id: parents.map(&:id)).order(:lft).group_by(&:parent_id)
-        parents.each { |p| p.instance_variable_set(:@gantt_speedup_children, children[p.id] || []) }
-      end
+      super.tap { |list| GanttSpeedup.preload_children(list) }
     end
 
     module ClassMethods
@@ -49,7 +43,7 @@ module GanttSpeedup
           break if missing.empty?
 
           tried.merge(missing)
-          Issue.where(id: missing).each { |i| by_id[i.id] = i }
+          Issue.where(id: missing).find_each { |i| by_id[i.id] = i }
         end
         by_id
       end

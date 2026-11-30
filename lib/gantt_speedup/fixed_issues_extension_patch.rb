@@ -22,25 +22,29 @@ module GanttSpeedup
       return super unless GanttSpeedup.enabled?
 
       @issues_progress ||= {}
-      @issues_progress[open] ||= begin
-        gantt_speedup_preload_totals
-        progress = 0
-        issues_count = open_count + closed_count
-        if issues_count > 0
-          # Same as core's `self.open(open)`: an INNER JOIN on the status.
-          done = to_a.select { |c| c.status && c.status.is_closed? == !open }.sum do |c|
-            estimated = c.total_estimated_hours.to_f
-            estimated = estimated_average unless estimated > 0.0
-            ratio = open ? (c.done_ratio || 0) : 100
-            estimated * ratio
-          end
-          progress = done / (estimated_average * issues_count)
-        end
-        progress
-      end
+      @issues_progress[open] ||= gantt_speedup_issues_progress(open)
     end
 
     private
+
+    # Same computation as core's issues_progress.
+    def gantt_speedup_issues_progress(open)
+      gantt_speedup_preload_totals
+      issues_count = open_count + closed_count
+      return 0 unless issues_count.positive?
+
+      # Same as core's `self.open(open)`: an INNER JOIN on the status.
+      issues = to_a.select { |c| c.status && c.status.is_closed? == !open }
+      done = issues.sum { |c| gantt_speedup_weighted_ratio(c, open) }
+      done / (estimated_average * issues_count)
+    end
+
+    def gantt_speedup_weighted_ratio(issue, open)
+      estimated = issue.total_estimated_hours.to_f
+      estimated = estimated_average unless estimated > 0.0
+      ratio = open ? (issue.done_ratio || 0) : 100
+      estimated * ratio
+    end
 
     def gantt_speedup_preload_totals
       return if @gantt_speedup_preloaded

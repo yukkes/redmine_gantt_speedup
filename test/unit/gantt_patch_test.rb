@@ -39,7 +39,9 @@ class GanttPatchTest < ActiveSupport::TestCase
     parents.each do |parent|
       expected = Issue.where(parent_id: parent.id).order(:lft).map(&:id)
 
-      assert_equal 0, count_queries { assert_equal expected, parent.children.map(&:id) }
+      queries = count_queries { assert_equal expected, parent.children.map(&:id) }
+
+      assert_equal 0, queries
     end
   end
 

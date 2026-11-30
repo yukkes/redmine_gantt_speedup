@@ -43,7 +43,9 @@ module GanttSpeedup
           break if missing.empty?
 
           tried.merge(missing)
-          Issue.where(id: missing).find_each { |i| by_id[i.id] = i }
+          # Not find_each: batches bypass the query cache, and the chart sorts
+          # the same issues again for each version and each pass.
+          by_id.merge!(Issue.where(id: missing).index_by(&:id))
         end
         by_id
       end

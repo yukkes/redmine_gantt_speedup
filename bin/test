@@ -1,0 +1,10 @@
+#!/bin/bash
+# Runs the plugin's tests on SQLite. Pass TESTOPTS="-n /name/" to run some of them.
+engine=$(command -v docker || command -v podman)
+"$engine" run \
+       -v "$PWD":/usr/src/redmine/plugins/redmine_gantt_speedup:Z \
+       -e RAILS_ENV=test \
+       -e TESTOPTS \
+       --rm \
+       redmine_gantt_speedup_test \
+       rake db:migrate redmine:plugins:test NAME=redmine_gantt_speedup

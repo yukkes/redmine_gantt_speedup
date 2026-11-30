@@ -1,0 +1,4 @@
+#!/bin/bash
+# Builds the test image. Uses docker, or podman when docker is not installed.
+engine=$(command -v docker || command -v podman)
+"$engine" build -t redmine_gantt_speedup_test "$@" .

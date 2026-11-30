@@ -1,0 +1,41 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - name: Install Ruby linters
+        run: >-
+          gem install --no-document
+          rubocop:1.91.0 rubocop-rails:2.38.0 rubocop-performance:1.27.0
+          brakeman:8.1.0
+      - name: RuboCop
+        run: rubocop
+      - name: Brakeman
+        run: brakeman --force --no-pager --exit-on-warn --exit-on-error .
+
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        redmine-version: ['6.0', '6.1', '7.0']
+
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: bin/build --build-arg "REDMINE_VERSION=$REDMINE_VERSION"
+        env:
+          REDMINE_VERSION: ${{ matrix.redmine-version }}
+      - name: Run tests
+        run: bin/test
